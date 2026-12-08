@@ -16,12 +16,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          path: project  # Явно указываем папку, чтобы обойти ошибку с точкой
+          path: project
 
       - name: Create .env file from secrets
         run: |
           cd project
-          echo "Creating .env file from GitHub Secrets..."
           "DB_HOST=${{ secrets.DB_HOST }}" | Out-File -FilePath .env -Encoding utf8
           "DB_PORT=${{ secrets.DB_PORT }}" | Out-File -FilePath .env -Append -Encoding utf8
           "DB_NAME=${{ secrets.DB_NAME }}" | Out-File -FilePath .env -Append -Encoding utf8
@@ -34,7 +33,6 @@ jobs:
       - name: Deploy with Docker Compose
         run: |
           cd project
-          echo "Starting application stack..."
           docker compose up -d
           Start-Sleep -Seconds 15
           docker compose ps
@@ -54,7 +52,6 @@ jobs:
       - name: Run application tests
         run: |
           cd project
-          echo "Running application tests..."
           try {
               $webResponse = Invoke-WebRequest -Uri "http://localhost:8080/api/items" -UseBasicParsing
               if ($webResponse.StatusCode -eq 200) {
@@ -77,7 +74,9 @@ jobs:
           }
 
       - name: Save logs to file
-        run: cd project && docker compose logs > logs.txt
+        run: |
+          cd project
+          docker compose logs > logs.txt
         if: always()
 
       - name: Upload artifacts
