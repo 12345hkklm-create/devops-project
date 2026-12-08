@@ -1,0 +1,6 @@
+﻿actions-runner*
+_diag
+.runner
+.credentials*
+logs.txt
+.env

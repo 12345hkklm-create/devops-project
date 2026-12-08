@@ -1,0 +1,12 @@
+﻿{
+  "repositoryName": "12345hkklm-create/my-first-devopsrepo.",
+  "pipelineDirectory": "my-first-devopsrepo.",
+  "workspaceDirectory": "my-first-devopsrepo.\\my-first-devopsrepo.",
+  "repositories": {
+    "12345hkklm-create/my-first-devopsrepo.": {
+      "repositoryPath": "my-first-devopsrepo.\\my-first-devopsrepo.",
+      "lastRunOn": "12/08/2026 19:20:53 +03:00"
+    }
+  },
+  "lastRunOn": "12/08/2026 19:20:53 +03:00"
+}
