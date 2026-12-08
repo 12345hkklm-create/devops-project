@@ -37,15 +37,15 @@ jobs:
           Start-Sleep -Seconds 15
           docker compose ps
 
-            - name: Verify containers are running
+      - name: Verify containers are running
         run: |
           cd project
           docker compose ps
           $status = docker compose ps --format json | ConvertFrom-Json
           if ($status.Count -ge 2) {
-              Write-Host "✓ All containers are running"
+              echo "✓ All containers are running"
           } else {
-              Write-Host "✗ Some containers failed to start"
+              echo "✗ Some containers failed to start"
               docker compose logs
               exit 1
           }
@@ -53,12 +53,10 @@ jobs:
       - name: Run application tests
         run: |
           cd project
-          try {
-              $webResponse = Invoke-WebRequest -Uri "http://localhost:8080/api/items" -UseBasicParsing
-              if ($webResponse.StatusCode -eq 200) {
-                  echo "✓ Web application is healthy"
-              }
-          } catch {
+          $webResponse = Invoke-WebRequest -Uri "http://localhost:8080/api/items" -UseBasicParsing
+          if ($webResponse.StatusCode -eq 200) {
+              echo "✓ Web application is healthy"
+          } else {
               echo "✗ Web application health check failed"
               exit 1
           }
