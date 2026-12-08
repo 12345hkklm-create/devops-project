@@ -1,4 +1,7 @@
 ﻿actions-runner*
 externals
+_diag
+.runner
+.credentials*
 logs.txt
 .env
