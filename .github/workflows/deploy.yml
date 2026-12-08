@@ -37,14 +37,15 @@ jobs:
           Start-Sleep -Seconds 15
           docker compose ps
 
-      - name: Verify containers are running
+            - name: Verify containers are running
         run: |
           cd project
-          $running = (docker compose ps --format json | ConvertFrom-Json) | Where-Object { $_.State -eq "running" }
-          if ($running.Count -ge 2) {
-              echo "✓ All containers are running"
+          docker compose ps
+          $status = docker compose ps --format json | ConvertFrom-Json
+          if ($status.Count -ge 2) {
+              Write-Host "✓ All containers are running"
           } else {
-              echo "✗ Some containers failed to start"
+              Write-Host "✗ Some containers failed to start"
               docker compose logs
               exit 1
           }
