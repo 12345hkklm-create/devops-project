@@ -1,0 +1,87 @@
+﻿name: Full Stack Application Deployment Test
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  COMPOSE_PROJECT_NAME: myapp
+
+jobs:
+  deploy-and-test:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create .env file from secrets
+        run: |
+          echo "Creating .env file from GitHub Secrets..."
+          "DB_HOST=${{ secrets.DB_HOST }}" | Out-File -FilePath .env -Encoding utf8
+          "DB_PORT=${{ secrets.DB_PORT }}" | Out-File -FilePath .env -Append -Encoding utf8
+          "DB_NAME=${{ secrets.DB_NAME }}" | Out-File -FilePath .env -Append -Encoding utf8
+          "DB_USER=${{ secrets.DB_USER }}" | Out-File -FilePath .env -Append -Encoding utf8
+          "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" | Out-File -FilePath .env -Append -Encoding utf8
+          "APP_PORT=${{ secrets.APP_PORT }}" | Out-File -FilePath .env -Append -Encoding utf8
+          "APP_SECRET=${{ secrets.APP_SECRET }}" | Out-File -FilePath .env -Append -Encoding utf8
+          "API_KEY=${{ secrets.API_KEY }}" | Out-File -FilePath .env -Append -Encoding utf8
+
+      - name: Deploy with Docker Compose
+        run: |
+          echo "Starting application stack..."
+          docker compose up -d
+          echo "Waiting for services to start..."
+          Start-Sleep -Seconds 15
+          docker compose ps
+
+      - name: Verify containers are running
+        run: |
+          $running = (docker compose ps --format json | ConvertFrom-Json) | Where-Object { $_.State -eq "running" }
+          if ($running.Count -ge 2) {
+              echo "✓ All containers are running"
+          } else {
+              echo "✗ Some containers failed to start"
+              docker compose logs
+              exit 1
+          }
+
+      - name: Run application tests
+        run: |
+          echo "Running application tests..."
+          try {
+              $webResponse = Invoke-WebRequest -Uri "http://localhost:8080/api/items" -UseBasicParsing
+              if ($webResponse.StatusCode -eq 200) {
+                  echo "✓ Web application is healthy"
+              }
+          } catch {
+              echo "✗ Web application health check failed"
+              exit 1
+          }
+          
+          $dbCount = (docker compose exec -T db psql -U app -d appdb -t -c "SELECT COUNT(*) FROM items;" | Out-String).Trim()
+          $webItems = Invoke-RestMethod -Uri "http://localhost:8080/api/items"
+          $webCount = $webItems.Count
+          
+          echo "Database count: $dbCount"
+          echo "Web API count: $webCount"
+          
+          if ($dbCount -eq $webCount) {
+              echo "✓ Data consistency test passed"
+          } else {
+              echo "✗ Data consistency test failed"
+              exit 1
+          }
+
+      - name: Save logs to file
+        run: docker compose logs > logs.txt
+        if: always()
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-artifacts
+          path: |
+            .env
+            logs.txt
