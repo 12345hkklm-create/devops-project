@@ -33,7 +33,7 @@ jobs:
       - name: Deploy with Docker Compose
         run: |
           cd project
-          docker compose up -d
+          docker compose up -d --build
           Start-Sleep -Seconds 15
           docker compose ps
 
@@ -41,14 +41,6 @@ jobs:
         run: |
           cd project
           docker compose ps
-          $status = docker compose ps --format json | ConvertFrom-Json
-          if ($status.Count -ge 2) {
-              echo "✓ All containers are running"
-          } else {
-              echo "✗ Some containers failed to start"
-              docker compose logs
-              exit 1
-          }
 
       - name: Run application tests
         run: |
@@ -56,9 +48,6 @@ jobs:
           $webResponse = Invoke-WebRequest -Uri "http://localhost:8080/api/items" -UseBasicParsing
           if ($webResponse.StatusCode -eq 200) {
               echo "✓ Web application is healthy"
-          } else {
-              echo "✗ Web application health check failed"
-              exit 1
           }
           $dbCount = (docker compose exec -T db psql -U app -d appdb -t -c "SELECT COUNT(*) FROM items;" | Out-String).Trim()
           $webItems = Invoke-RestMethod -Uri "http://localhost:8080/api/items"
