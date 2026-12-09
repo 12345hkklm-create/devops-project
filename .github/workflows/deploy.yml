@@ -48,20 +48,20 @@ jobs:
           $url = "http://localhost:8080/api/items"
           $webResponse = Invoke-WebRequest -Uri $url -UseBasicParsing
           if ($webResponse.StatusCode -eq 200) {
-              Write-Host "✓ Web application is healthy"
+              echo "OK: Web app is healthy"
           } else {
-              Write-Host "✗ Web application health check failed"
+              echo "FAIL: Web app health check"
               exit 1
           }
           $dbCount = (docker compose exec -T db psql -U app -d appdb -t -c "SELECT COUNT(*) FROM items;" | Out-String).Trim()
           $webItems = Invoke-RestMethod -Uri $url
           $webCount = $webItems.Count
-          Write-Host "Database count: $dbCount"
-          Write-Host "Web API count: $webCount"
+          echo "DB count: $dbCount"
+          echo "Web count: $webCount"
           if ($dbCount -eq $webCount) {
-              Write-Host "✓ Data consistency test passed"
+              echo "OK: Data consistency passed"
           } else {
-              Write-Host "✗ Data consistency test failed"
+              echo "FAIL: Data consistency failed"
               exit 1
           }
 
