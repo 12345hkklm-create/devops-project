@@ -45,19 +45,23 @@ jobs:
       - name: Run application tests
         run: |
           cd project
-          $webResponse = Invoke-WebRequest -Uri "http://localhost:8080/api/items" -UseBasicParsing
+          $url = "http://localhost:8080/api/items"
+          $webResponse = Invoke-WebRequest -Uri $url -UseBasicParsing
           if ($webResponse.StatusCode -eq 200) {
-              echo "✓ Web application is healthy"
+              Write-Host "✓ Web application is healthy"
+          } else {
+              Write-Host "✗ Web application health check failed"
+              exit 1
           }
           $dbCount = (docker compose exec -T db psql -U app -d appdb -t -c "SELECT COUNT(*) FROM items;" | Out-String).Trim()
-          $webItems = Invoke-RestMethod -Uri "http://localhost:8080/api/items"
+          $webItems = Invoke-RestMethod -Uri $url
           $webCount = $webItems.Count
-          echo "Database count: $dbCount"
-          echo "Web API count: $webCount"
+          Write-Host "Database count: $dbCount"
+          Write-Host "Web API count: $webCount"
           if ($dbCount -eq $webCount) {
-              echo "✓ Data consistency test passed"
+              Write-Host "✓ Data consistency test passed"
           } else {
-              echo "✗ Data consistency test failed"
+              Write-Host "✗ Data consistency test failed"
               exit 1
           }
 
