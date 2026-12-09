@@ -6,12 +6,13 @@ import (
     "log"
     "net/http"
     "os"
+
     _ "github.com/lib/pq"
 )
 
 type Item struct {
-    ID   int     + "" + json:"id" + "" + 
-    Name string  + "" + json:"name" + "" + 
+    ID   int    `json:"id"`
+    Name string `json:"name"`
 }
 
 func main() {
@@ -32,7 +33,7 @@ func main() {
     fs := http.FileServer(http.Dir(staticDir))
 
     http.HandleFunc("/api/items", func(w http.ResponseWriter, r *http.Request) {
-        rows, err := db.Query( + "" + SELECT id, name FROM items ORDER BY id + "" + )
+        rows, err := db.Query(`SELECT id, name FROM items ORDER BY id`)
         if err != nil {
             http.Error(w, err.Error(), 500)
             return
